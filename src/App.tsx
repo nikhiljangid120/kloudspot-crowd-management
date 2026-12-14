@@ -148,7 +148,7 @@ export function App() {
 
     if (usedFallback) {
       setFallbackNotice(
-        'Staging analytics endpoints timed out; displaying resilient fallback telemetry alongside live Socket.IO.',
+        'Staging analytics timed out or returned empty buckets; showing resilient fallback telemetry alongside live Socket.IO.',
       );
     }
 
@@ -163,13 +163,13 @@ export function App() {
     try {
       if (action === 'start') {
         await kloudspotApi.startSim();
-        setSimStatus('Simulation running');
+        setSimStatus('Sim running');
       } else {
         await kloudspotApi.stopSim();
-        setSimStatus('Simulation stopped');
+        setSimStatus('Sim stopped');
       }
     } catch {
-      setSimStatus(`Simulation ${action} requested`);
+      setSimStatus(`Sim ${action} sent`);
     }
   };
 
@@ -182,29 +182,30 @@ export function App() {
   const displayedOccupancy = liveOccupancy ?? fallbackLiveOcc;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-teal-500/15 border border-teal-500/30">
-              <Shield className="w-5 h-5 text-teal-400" />
+    <div className="min-h-screen bg-[#fafafa] text-zinc-950 flex flex-col md:flex-row">
+      {/* Minimal Left Navigation Rail */}
+      <aside className="w-full md:w-56 bg-white border-b md:border-b-0 md:border-r border-zinc-200 p-4 flex flex-col justify-between shrink-0">
+        <div>
+          <div className="flex items-center gap-2.5 px-2 pb-5 border-b border-zinc-100">
+            <div className="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center">
+              <Shield className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="font-bold text-base text-white leading-none">
-                Kloudspot Crowd Management
+              <h1 className="font-bold text-sm text-zinc-950 leading-none">
+                Kloudspot
               </h1>
-              <p className="text-xs text-slate-400 mt-0.5">{userEmail}</p>
+              <p className="text-[11px] text-zinc-500 mt-0.5">Crowd Ops</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <nav className="mt-4 flex md:flex-col gap-1">
             <button
               type="button"
               onClick={() => setActivePage('overview')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              className={`flex-1 md:flex-none inline-flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
                 activePage === 'overview'
-                  ? 'bg-teal-600 text-white'
-                  : 'text-slate-300 hover:bg-slate-800'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
               }`}
             >
               <LayoutDashboard className="w-4 h-4" />
@@ -213,31 +214,37 @@ export function App() {
             <button
               type="button"
               onClick={() => setActivePage('entries')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              className={`flex-1 md:flex-none inline-flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
                 activePage === 'entries'
-                  ? 'bg-teal-600 text-white'
-                  : 'text-slate-300 hover:bg-slate-800'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
               }`}
             >
               <Table2 className="w-4 h-4" />
               Crowd Entries
             </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-800"
-            >
-              <LogOut className="w-4 h-4" />
-              Logout
-            </button>
-          </div>
+          </nav>
         </div>
-      </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 space-y-5">
-        {/* Controls Toolbar */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="hidden md:block pt-4 border-t border-zinc-100">
+          <p className="text-[11px] text-zinc-500 px-2 truncate mb-2">
+            {userEmail}
+          </p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Workspace */}
+      <div className="flex-1 min-w-0">
+        <header className="bg-white border-b border-zinc-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
               value={selectedSiteId}
               onChange={(e) => {
@@ -245,7 +252,7 @@ export function App() {
                 setPageNumber(1);
               }}
               aria-label="Select site"
-              className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+              className="px-3 py-1.5 bg-zinc-50 border border-zinc-200 rounded-lg text-xs font-medium text-zinc-900"
             >
               {sites.map((s) => (
                 <option key={s.siteId} value={s.siteId}>
@@ -261,7 +268,7 @@ export function App() {
                 setPageNumber(1);
               }}
               aria-label="Select time window"
-              className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+              className="px-3 py-1.5 bg-zinc-50 border border-zinc-200 rounded-lg text-xs font-medium text-zinc-900"
             >
               <option value={1}>Last 1 Hour</option>
               <option value={6}>Last 6 Hours</option>
@@ -272,7 +279,7 @@ export function App() {
               type="button"
               onClick={loadAnalytics}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs font-medium text-zinc-700"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -281,54 +288,65 @@ export function App() {
 
           <div className="flex items-center gap-2">
             {simStatus && (
-              <span className="text-xs text-slate-400 mr-1">{simStatus}</span>
+              <span className="text-[11px] font-mono text-zinc-500 mr-1">
+                {simStatus}
+              </span>
             )}
             <button
               type="button"
               onClick={() => handleSimToggle('start')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-medium"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="w-3 h-3" />
               Start Sim
             </button>
             <button
               type="button"
               onClick={() => handleSimToggle('stop')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-300 text-xs font-semibold"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-medium"
             >
-              <Square className="w-3.5 h-3.5" />
+              <Square className="w-3 h-3" />
               Stop Sim
             </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs text-zinc-600"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
           </div>
-        </div>
+        </header>
 
-        {fallbackNotice && (
-          <div className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
-            {fallbackNotice}
-          </div>
-        )}
+        <main className="p-5 space-y-5 max-w-6xl">
+          {fallbackNotice && (
+            <div className="px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+              {fallbackNotice}
+            </div>
+          )}
 
-        {activePage === 'overview' ? (
-          <OverviewDashboard
-            liveOccupancy={displayedOccupancy}
-            footfall={footfall}
-            avgDwellMinutes={avgDwellMinutes}
-            occupancySeries={occupancySeries}
-            demographicsSeries={demographicsSeries}
-            alerts={alerts}
-            socketConnected={connected}
-          />
-        ) : (
-          <CrowdEntriesTable
-            records={entries}
-            pageNumber={pageNumber}
-            totalPages={totalPages}
-            totalRecords={totalRecords}
-            loading={loading}
-            onPageChange={setPageNumber}
-          />
-        )}
-      </main>
+          {activePage === 'overview' ? (
+            <OverviewDashboard
+              liveOccupancy={displayedOccupancy}
+              footfall={footfall}
+              avgDwellMinutes={avgDwellMinutes}
+              occupancySeries={occupancySeries}
+              demographicsSeries={demographicsSeries}
+              alerts={alerts}
+              socketConnected={connected}
+            />
+          ) : (
+            <CrowdEntriesTable
+              records={entries}
+              pageNumber={pageNumber}
+              totalPages={totalPages}
+              totalRecords={totalRecords}
+              loading={loading}
+              onPageChange={setPageNumber}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

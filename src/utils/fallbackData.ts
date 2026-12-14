@@ -44,33 +44,34 @@ export function buildFallbackEntries(
     { id: 'z-2', name: 'Luxury Retail Wing', severity: 'high' },
     { id: 'z-3', name: 'Food Court North', severity: 'medium' },
   ];
-  const names = [
-    'Aarav Sharma',
-    'Priya Nair',
-    'Rohan Mehta',
-    'Ananya Verma',
-    'Vikram Patel',
-    'Sneha Iyer',
-    'Kabir Malhotra',
-    'Meera Joshi',
-    'Arjun Kapoor',
-    'Divya Kulkarni',
+  const visitors = [
+    { name: 'Aarav Sharma', gender: 'Male' },
+    { name: 'Priya Nair', gender: 'Female' },
+    { name: 'Rohan Mehta', gender: 'Male' },
+    { name: 'Ananya Verma', gender: 'Female' },
+    { name: 'Vikram Patel', gender: 'Male' },
+    { name: 'Sneha Iyer', gender: 'Female' },
+    { name: 'Kabir Malhotra', gender: 'Male' },
+    { name: 'Meera Joshi', gender: 'Female' },
+    { name: 'Arjun Kapoor', gender: 'Male' },
+    { name: 'Divya Kulkarni', gender: 'Female' },
   ];
 
   const now = Date.now();
   const records = Array.from({ length: pageSize }, (_, idx) => {
     const z = zones[(idx + pageNumber) % zones.length];
+    const visitor = visitors[(idx + pageNumber) % visitors.length];
     const entryUtc = now - (idx + 1) * 14 * 60 * 1000;
     const exited = idx % 3 !== 0;
     const dwell = exited ? 18 + ((idx * 7) % 35) : null;
     const exitUtc = exited && dwell ? entryUtc + dwell * 60 * 1000 : null;
     return {
       personId: `P-${pageNumber}-${idx + 101}`,
-      personName: names[(idx + pageNumber) % names.length],
+      personName: visitor.name,
       zoneId: z.id,
       zoneName: z.name,
       severity: z.severity,
-      gender: idx % 2 === 0 ? 'Male' : 'Female',
+      gender: visitor.gender,
       entryUtc,
       entryLocal: new Date(entryUtc).toLocaleString(),
       exitUtc,
