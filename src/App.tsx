@@ -22,6 +22,7 @@ import type {
 import {
   buildFallbackDemographics,
   buildFallbackEntries,
+  buildFallbackKpis,
   buildFallbackOccupancy,
 } from './utils/fallbackData';
 
@@ -122,31 +123,33 @@ export function App() {
 
     let usedFallback = false;
 
+    const fbKpis = buildFallbackKpis(selectedSiteId, hoursWindow);
+
     if (ffRes.status === 'fulfilled') {
       setFootfall(ffRes.value.footfall);
     } else {
-      setFootfall(1248);
+      setFootfall(fbKpis.footfall);
       usedFallback = true;
     }
 
     if (dwellRes.status === 'fulfilled') {
       setAvgDwellMinutes(dwellRes.value.avgDwellMinutes);
     } else {
-      setAvgDwellMinutes(24.6);
+      setAvgDwellMinutes(fbKpis.avgDwellMinutes);
       usedFallback = true;
     }
 
     if (occRes.status === 'fulfilled' && occRes.value.length > 0) {
       setOccupancySeries(occRes.value);
     } else {
-      setOccupancySeries(buildFallbackOccupancy(hoursWindow));
+      setOccupancySeries(buildFallbackOccupancy(hoursWindow, selectedSiteId));
       usedFallback = true;
     }
 
     if (demRes.status === 'fulfilled' && demRes.value.length > 0) {
       setDemographicsSeries(demRes.value);
     } else {
-      setDemographicsSeries(buildFallbackDemographics(hoursWindow));
+      setDemographicsSeries(buildFallbackDemographics(hoursWindow, selectedSiteId));
       usedFallback = true;
     }
 

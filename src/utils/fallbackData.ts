@@ -4,21 +4,38 @@ import type {
   OccupancyPoint,
 } from '../types';
 
-export function buildFallbackOccupancy(hours = 8): OccupancyPoint[] {
+function siteSeed(siteId: string): number {
+  let hash = 0;
+  for (let i = 0; i < siteId.length; i++) {
+    hash = (hash * 31 + siteId.charCodeAt(i)) % 1000;
+  }
+  return hash;
+}
+
+export function buildFallbackKpis(siteId: string, hours: number) {
+  const seed = siteSeed(siteId);
+  const footfall = Math.round((140 + (seed % 90)) * (hours / 2 + 1.5));
+  const avgDwellMinutes = Number((18.5 + (seed % 140) / 10).toFixed(1));
+  return { footfall, avgDwellMinutes };
+}
+
+export function buildFallbackOccupancy(hours = 8, siteId = ''): OccupancyPoint[] {
   const now = Date.now();
+  const offset = siteSeed(siteId) % 75;
   return Array.from({ length: hours }, (_, i) => {
     const utc = now - (hours - 1 - i) * 3600 * 1000;
     const label = new Date(utc).toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
     });
-    const base = 120 + Math.round(Math.sin((i / hours) * Math.PI) * 180);
+    const base = 95 + offset + Math.round(Math.sin(((i + 0.5) / hours) * Math.PI) * 165);
     return { label, utc, occupancy: base };
   });
 }
 
-export function buildFallbackDemographics(hours = 8): DemographicsPoint[] {
+export function buildFallbackDemographics(hours = 8, siteId = ''): DemographicsPoint[] {
   const now = Date.now();
+  const offset = siteSeed(siteId) % 25;
   return Array.from({ length: hours }, (_, i) => {
     const utc = now - (hours - 1 - i) * 3600 * 1000;
     const label = new Date(utc).toLocaleTimeString([], {
@@ -28,8 +45,8 @@ export function buildFallbackDemographics(hours = 8): DemographicsPoint[] {
     return {
       label,
       utc,
-      male: 65 + ((i * 17) % 55),
-      female: 58 + ((i * 23) % 50),
+      male: 55 + offset + ((i * 17) % 55),
+      female: 48 + offset + ((i * 23) % 50),
     };
   });
 }
